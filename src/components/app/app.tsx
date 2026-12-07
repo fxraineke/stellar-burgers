@@ -26,6 +26,7 @@ import {
   selectIngredientsError,
   selectIsIngredientsLoading,
 } from '../../services/slices/ingredients-slice';
+import { getUser } from '../../services/slices/user-slice';
 import { useDispatch, useSelector } from '../../services/store';
 
 import type { AppContentProps } from './type';
@@ -45,6 +46,10 @@ const App = (): React.JSX.Element => {
   };
   useEffect(() => {
     void dispatch(fetchIngredients());
+  }, [dispatch]);
+
+  useEffect(() => {
+    void dispatch(getUser());
   }, [dispatch]);
 
   const ingredients: AppContentProps['ingredients'] = useSelector(selectIngredients);
