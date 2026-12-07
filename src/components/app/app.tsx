@@ -17,10 +17,18 @@ import {
   ResetPassword,
 } from '@pages';
 import { Preloader } from '@ui';
+import { useEffect } from 'react';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 
+import {
+  fetchIngredients,
+  selectIngredients,
+  selectIngredientsError,
+  selectIsIngredientsLoading,
+} from '../../services/slices/ingredients-slice';
+import { useDispatch, useSelector } from '../../services/store';
+
 import type { AppContentProps } from './type';
-import type { TIngredient } from '@utils-types';
 import type { Location } from 'react-router-dom';
 
 import '../../index.css';
@@ -30,13 +38,18 @@ import styles from './app.module.css';
 const App = (): React.JSX.Element => {
   const location = useLocation();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const background = (location.state as { background?: Location } | null)?.background;
   const closeModal = (): void => {
     void navigate(-1);
   };
-  const ingredients: TIngredient[] = [];
-  const isIngredientsLoading = false;
-  const ingredientsError = null;
+  useEffect(() => {
+    void dispatch(fetchIngredients());
+  }, [dispatch]);
+
+  const ingredients: AppContentProps['ingredients'] = useSelector(selectIngredients);
+  const isIngredientsLoading: boolean = useSelector(selectIsIngredientsLoading);
+  const ingredientsError: AppContentProps['error'] = useSelector(selectIngredientsError);
 
   if (background) {
     return (
