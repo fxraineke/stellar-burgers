@@ -78,9 +78,14 @@ const userSlice = createSlice({
         state.user = action.payload.user;
         state.isAuthChecked = true;
       })
-      .addCase(getUser.rejected, (state) => {
-        clearTokens();
-        state.user = null;
+      .addCase(getUser.rejected, (state, action) => {
+        if (
+          action.error.name !== 'AbortError' &&
+          action.error.message !== 'Failed to fetch'
+        ) {
+          clearTokens();
+          state.user = null;
+        }
         state.isAuthChecked = true;
       })
       .addCase(updateUser.fulfilled, (state, action) => {
@@ -91,6 +96,11 @@ const userSlice = createSlice({
         state.error = action.error.message ?? 'Не удалось обновить данные';
       })
       .addCase(logoutUser.fulfilled, (state) => {
+        clearTokens();
+        state.user = null;
+        state.error = null;
+      })
+      .addCase(logoutUser.rejected, (state) => {
         clearTokens();
         state.user = null;
       });

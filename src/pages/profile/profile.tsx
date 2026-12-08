@@ -1,12 +1,17 @@
 import { ProfileUI } from '@ui-pages';
 import { type SyntheticEvent, useEffect, useState } from 'react';
 
-import { selectUser, updateUser } from '../../services/slices/user-slice';
+import {
+  selectUser,
+  selectUserError,
+  updateUser,
+} from '../../services/slices/user-slice';
 import { useDispatch, useSelector } from '../../services/store';
 
 export const Profile = (): React.JSX.Element => {
   const dispatch = useDispatch();
   const user = useSelector(selectUser);
+  const updateUserError = useSelector(selectUserError);
 
   const [formValue, setFormValue] = useState({
     name: user?.name ?? '',
@@ -56,6 +61,7 @@ export const Profile = (): React.JSX.Element => {
       handleCancel={handleCancel}
       handleSubmit={handleSubmit}
       handleInputChange={handleInputChange}
+      updateUserError={updateUserError ?? undefined}
     />
   );
 };

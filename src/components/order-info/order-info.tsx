@@ -1,23 +1,49 @@
+import { getOrderByNumberApi } from '@api';
 import { Preloader, OrderInfoUI } from '@ui';
-import { useMemo } from 'react';
+import { useMemo, useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
-import type { TIngredient } from '@utils-types';
+import {
+  fetchIngredients,
+  selectIngredients,
+} from '../../services/slices/ingredients-slice';
+import { selectFeedOrders, selectUserOrders } from '../../services/slices/orders-slice';
+import { useDispatch, useSelector } from '../../services/store';
+
+import type { TIngredient, TOrder } from '@utils-types';
 
 export const OrderInfo = (): React.JSX.Element => {
-  /** TODO: взять переменные orderData и ingredients из стора */
-  const orderData = {
-    createdAt: '',
-    ingredients: [],
-    _id: '',
-    status: '',
-    name: '',
-    updatedAt: 'string',
-    number: 0,
-  };
+  const dispatch = useDispatch();
+  const { number } = useParams<{ number: string }>();
 
-  const ingredients: TIngredient[] = [];
+  const ingredients = useSelector(selectIngredients);
+  const feedOrders = useSelector(selectFeedOrders);
+  const userOrders = useSelector(selectUserOrders);
 
-  /* Готовим данные для отображения */
+  const [fetchedOrder, setFetchedOrder] = useState<TOrder | null>(null);
+  const [isFetchFailed, setIsFetchFailed] = useState(false);
+
+  useEffect(() => {
+    if (!ingredients.length) void dispatch(fetchIngredients());
+  }, [dispatch, ingredients.length]);
+
+  const orderData =
+    [...feedOrders, ...userOrders].find((item) => item.number === Number(number)) ??
+    fetchedOrder;
+
+  useEffect(() => {
+    if (orderData) return;
+    void getOrderByNumberApi(Number(number))
+      .then((data) => {
+        setFetchedOrder(data.orders[0] ?? null);
+        setIsFetchFailed(false);
+      })
+      .catch(() => {
+        setFetchedOrder(null);
+        setIsFetchFailed(true);
+      });
+  }, [number, orderData]);
+
   const orderInfo = useMemo(() => {
     if (!orderData || !ingredients.length) return null;
 
@@ -58,6 +84,9 @@ export const OrderInfo = (): React.JSX.Element => {
   }, [orderData, ingredients]);
 
   if (!orderInfo) {
+    if (isFetchFailed || fetchedOrder === null) {
+      return <p className="text text_type_main-medium pl-5 pt-10">Заказ не найден</p>;
+    }
     return <Preloader />;
   }
 
