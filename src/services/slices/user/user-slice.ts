@@ -1,7 +1,9 @@
 import {
+  forgotPasswordApi,
   loginUserApi,
   logoutApi,
   registerUserApi,
+  resetPasswordApi,
   updateUserApi,
   getUserApi,
 } from '@api';
@@ -76,6 +78,22 @@ export const updateUser = createAsyncThunk<TUser, Partial<TRegisterData>>(
 
 export const logoutUser = createAsyncThunk('user/logout', async () => logoutApi());
 
+export const forgotPassword = createAsyncThunk(
+  'user/forgotPassword',
+  async (email: string) => {
+    await forgotPasswordApi({ email });
+    localStorage.setItem('resetPassword', 'true');
+  }
+);
+
+export const resetPassword = createAsyncThunk(
+  'user/resetPassword',
+  async (data: { password: string; token: string }) => {
+    await resetPasswordApi(data);
+    localStorage.removeItem('resetPassword');
+  }
+);
+
 export const userSlice = createSlice({
   name: 'user',
   initialState,
@@ -121,6 +139,18 @@ export const userSlice = createSlice({
       .addCase(updateUser.rejected, (state, action) => {
         state.error = action.error.message ?? 'Не удалось обновить профиль';
       })
+      .addCase(forgotPassword.fulfilled, (state) => {
+        state.error = null;
+      })
+      .addCase(forgotPassword.rejected, (state, action) => {
+        state.error = action.error.message ?? 'Не удалось отправить код';
+      })
+      .addCase(resetPassword.fulfilled, (state) => {
+        state.error = null;
+      })
+      .addCase(resetPassword.rejected, (state, action) => {
+        state.error = action.error.message ?? 'Не удалось восстановить пароль';
+      })
       .addCase(logoutUser.fulfilled, (state) => {
         clearTokens();
         state.user = null;
@@ -131,3 +161,5 @@ export const userSlice = createSlice({
       });
   },
 });
+
+export const clearError = userSlice.actions.clearError;

@@ -1,35 +1,41 @@
-import { resetPasswordApi } from '@api';
+import { selectUserError } from '@selectors';
+import { clearError, resetPassword } from '@slices/user/user-slice';
 import { ResetPasswordUI } from '@ui-pages';
 import { type SyntheticEvent, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { useDispatch, useSelector } from '@services/store';
+
 export const ResetPassword = (): React.JSX.Element => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const error = useSelector(selectUserError);
+
   const [password, setPassword] = useState('');
   const [token, setToken] = useState('');
-  const [error, setError] = useState<Error | null>(null);
-
-  const handleSubmit = (e: SyntheticEvent): void => {
-    e.preventDefault();
-
-    setError(null);
-    void resetPasswordApi({ password, token })
-      .then(() => {
-        localStorage.removeItem('resetPassword');
-        void navigate('/login');
-      })
-      .catch((err: Error) => setError(err));
-  };
 
   useEffect(() => {
     if (!localStorage.getItem('resetPassword')) {
       void navigate('/forgot-password', { replace: true });
+    } else {
+      dispatch(clearError());
     }
-  }, [navigate]);
+  }, [navigate, dispatch]);
+
+  const handleSubmit = (e: SyntheticEvent): void => {
+    e.preventDefault();
+    if (!password || !token) return;
+
+    void dispatch(resetPassword({ password, token })).then((action) => {
+      if (resetPassword.fulfilled.match(action)) {
+        void navigate('/login', { replace: true });
+      }
+    });
+  };
 
   return (
     <ResetPasswordUI
-      errorText={error?.message}
+      errorText={error ?? undefined}
       password={password}
       token={token}
       setPassword={setPassword}

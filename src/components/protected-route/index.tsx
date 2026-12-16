@@ -1,5 +1,8 @@
+import { selectIsAuthChecked, selectUser } from '@selectors';
 import { Preloader } from '@ui';
 import { Navigate, useLocation } from 'react-router-dom';
+
+import { useSelector } from '@services/store';
 
 type TProtectedRouteProps = {
   onlyUnAuth?: boolean;
@@ -12,8 +15,8 @@ export const ProtectedRoute = ({
 }: TProtectedRouteProps): React.JSX.Element => {
   const location = useLocation();
 
-  const isAuthChecked = true;
-  const user = null;
+  const isAuthChecked = useSelector(selectIsAuthChecked);
+  const user = useSelector(selectUser);
 
   if (!isAuthChecked) {
     return <Preloader />;

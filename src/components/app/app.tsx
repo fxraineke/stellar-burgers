@@ -16,7 +16,11 @@ import {
   Register,
   ResetPassword,
 } from '@pages';
+import { checkUserAuth } from '@slices/user/user-slice';
+import { useEffect } from 'react';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+
+import { useDispatch } from '@services/store';
 
 import '../../index.css';
 
@@ -25,7 +29,12 @@ import styles from './app.module.css';
 const App = (): React.JSX.Element => {
   const location = useLocation();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const background = (location.state as { background?: Location } | null)?.background;
+
+  useEffect(() => {
+    void dispatch(checkUserAuth());
+  }, [dispatch]);
 
   const orderNumber = Number(location.pathname.split('/').pop());
 
