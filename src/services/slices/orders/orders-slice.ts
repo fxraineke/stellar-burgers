@@ -1,5 +1,6 @@
-import { getFeedsApi, getOrdersApi } from '@api';
+import { getFeedsApi, getOrderByNumberApi, getOrdersApi } from '@api';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { logoutUser } from '@slices/user/user-slice';
 
 import type { TOrder } from '@utils-types';
 
@@ -19,7 +20,48 @@ const initialFeedState: TFeedSliceState = {
   error: null,
 };
 
-export const getFeeds = createAsyncThunk('orders/getFeeds', async () => getFeedsApi());
+export const getFeeds = createAsyncThunk('orders/getFeeds', getFeedsApi);
+
+export const getOrderByNumber = createAsyncThunk(
+  'orders/getOrderByNumber',
+  async (number: number) => {
+    const response = await getOrderByNumberApi(number);
+    return response.orders[0] ?? null;
+  }
+);
+
+export type TOrderByNumberState = {
+  currentOrder: TOrder | null;
+  isLoading: boolean;
+  error: string | null;
+};
+
+const initialOrderByNumberState: TOrderByNumberState = {
+  currentOrder: null,
+  isLoading: false,
+  error: null,
+};
+
+export const orderByNumberSlice = createSlice({
+  name: 'orderByNumber',
+  initialState: initialOrderByNumberState,
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
+      .addCase(getOrderByNumber.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(getOrderByNumber.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.currentOrder = action.payload;
+      })
+      .addCase(getOrderByNumber.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.error.message ?? 'Не удалось загрузить заказ';
+      });
+  },
+});
 
 export const feedSlice = createSlice({
   name: 'feed',
@@ -56,9 +98,7 @@ const initialUserOrdersState: TUserOrdersState = {
   error: null,
 };
 
-export const getUserOrders = createAsyncThunk('orders/getUserOrders', async () =>
-  getOrdersApi()
-);
+export const getUserOrders = createAsyncThunk('orders/getUserOrders', getOrdersApi);
 
 export const userOrdersSlice = createSlice({
   name: 'userOrders',
@@ -77,6 +117,11 @@ export const userOrdersSlice = createSlice({
       .addCase(getUserOrders.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.error.message ?? 'Не удалось загрузить заказы';
+      })
+      .addCase(logoutUser.fulfilled, (state) => {
+        state.orders = [];
+        state.isLoading = false;
+        state.error = null;
       });
   },
 });

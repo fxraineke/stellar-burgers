@@ -17,11 +17,11 @@ export const Profile = (): React.JSX.Element => {
   });
 
   useEffect(() => {
-    setFormValue((prevState) => ({
-      ...prevState,
+    setFormValue({
       name: user?.name ?? '',
       email: user?.email ?? '',
-    }));
+      password: '',
+    });
     dispatch(clearError());
   }, [user, dispatch]);
 
@@ -36,8 +36,12 @@ export const Profile = (): React.JSX.Element => {
     void dispatch(
       updateUser(
         formValue.password
-          ? formValue
-          : { name: formValue.name, email: formValue.email, password: '' }
+          ? {
+              name: formValue.name,
+              email: formValue.email,
+              password: formValue.password,
+            }
+          : { name: formValue.name, email: formValue.email }
       )
     );
   };

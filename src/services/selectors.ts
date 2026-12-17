@@ -35,6 +35,12 @@ export const selectUserOrders = (state: RootState): TOrder[] => state.userOrders
 export const selectUserOrdersIsLoading = (state: RootState): boolean =>
   state.userOrders.isLoading;
 
+export const selectCurrentOrder = (state: RootState): TOrder | null =>
+  state.orderByNumber.currentOrder;
+
+export const selectCurrentOrderIsLoading = (state: RootState): boolean =>
+  state.orderByNumber.isLoading;
+
 export const selectUser = (state: RootState): TUser | null => state.user.user;
 
 export const selectIsAuthChecked = (state: RootState): boolean =>

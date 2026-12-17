@@ -1,8 +1,12 @@
-import { getOrderByNumberApi } from '@api';
-import { selectFeedOrders, selectIngredients, selectUserOrders } from '@selectors';
-import { fetchIngredients } from '@slices/ingredients/ingredients-slice';
+import {
+  selectCurrentOrder,
+  selectFeedOrders,
+  selectIngredients,
+  selectUserOrders,
+} from '@selectors';
+import { getOrderByNumber } from '@slices/orders/orders-slice';
 import { Preloader, OrderInfoUI } from '@ui';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 
 import { useDispatch, useSelector } from '@services/store';
@@ -17,23 +21,15 @@ export const OrderInfo = (): React.JSX.Element => {
   const ingredients = useSelector(selectIngredients);
   const feedOrders = useSelector(selectFeedOrders);
   const userOrders = useSelector(selectUserOrders);
-  const [fetchedOrder, setFetchedOrder] = useState<TOrder | null>(null);
-
-  useEffect(() => {
-    if (!ingredients.length) {
-      void dispatch(fetchIngredients());
-    }
-  }, [dispatch, ingredients.length]);
+  const fetchedOrder = useSelector(selectCurrentOrder);
 
   useEffect(() => {
     const inStore =
       feedOrders.some((o) => o.number === orderNumber) ||
       userOrders.some((o) => o.number === orderNumber);
     if (inStore || fetchedOrder?.number === orderNumber) return;
-    getOrderByNumberApi(orderNumber)
-      .then((res) => setFetchedOrder(res.orders[0] ?? null))
-      .catch(() => setFetchedOrder(null));
-  }, [feedOrders, userOrders, orderNumber, fetchedOrder]);
+    void dispatch(getOrderByNumber(orderNumber));
+  }, [feedOrders, userOrders, orderNumber, fetchedOrder, dispatch]);
 
   const orderData: TOrder | null = useMemo(() => {
     const fromFeed = feedOrders.find((o) => o.number === orderNumber);

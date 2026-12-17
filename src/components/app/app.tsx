@@ -16,6 +16,7 @@ import {
   Register,
   ResetPassword,
 } from '@pages';
+import { fetchIngredients } from '@slices/ingredients/ingredients-slice';
 import { checkUserAuth } from '@slices/user/user-slice';
 import { useEffect } from 'react';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
@@ -34,6 +35,7 @@ const App = (): React.JSX.Element => {
 
   useEffect(() => {
     void dispatch(checkUserAuth());
+    void dispatch(fetchIngredients());
   }, [dispatch]);
 
   const orderNumber = Number(location.pathname.split('/').pop());
@@ -45,7 +47,7 @@ const App = (): React.JSX.Element => {
   return (
     <div className={styles.app}>
       <AppHeader />
-      <Routes>
+      <Routes location={background ?? location}>
         <Route path="/" element={<ConstructorPage />} />
         <Route path="/feed" element={<Feed />} />
         <Route

@@ -1,4 +1,5 @@
 import { createSlice, nanoid } from '@reduxjs/toolkit';
+import { orderBurger } from '@slices/order/order-slice';
 
 import type {
   TConstructorIngredient,
@@ -47,6 +48,9 @@ export const constructorSlice = createSlice({
       state.ingredients.splice(target, 0, moved);
     },
     clearConstructor: () => initialState,
+  },
+  extraReducers: (builder) => {
+    builder.addCase(orderBurger.fulfilled, () => initialState);
   },
 });
 

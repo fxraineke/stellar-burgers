@@ -17,7 +17,7 @@ const initialState: TIngredientsState = {
 
 export const fetchIngredients = createAsyncThunk<TIngredient[]>(
   'ingredients/getAll',
-  async () => getIngredientsApi()
+  getIngredientsApi
 );
 
 export const ingredientsSlice = createSlice({

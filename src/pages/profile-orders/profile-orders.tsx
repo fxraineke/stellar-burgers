@@ -13,10 +13,8 @@ export const ProfileOrders = (): React.JSX.Element => {
   const isLoading = useSelector(selectUserOrdersIsLoading);
 
   useEffect(() => {
-    if (!orders.length) {
-      void dispatch(getUserOrders());
-    }
-  }, [dispatch, orders.length]);
+    void dispatch(getUserOrders());
+  }, [dispatch]);
 
   if (isLoading) {
     return <Preloader />;

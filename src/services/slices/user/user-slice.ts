@@ -57,8 +57,15 @@ export const loginUser = createAsyncThunk<TUser, TLoginData>(
 );
 
 export const getUser = createAsyncThunk<TUser | null>('user/get', async () => {
-  const response = await getUserApi();
-  return response.user;
+  try {
+    const response = await getUserApi();
+    return response.user;
+  } catch (error) {
+    if (error instanceof Error && error.message !== 'Failed to fetch') {
+      clearTokens();
+    }
+    throw error;
+  }
 });
 
 export const checkUserAuth = createAsyncThunk('user/checkAuth', async (_, thunkApi) => {
@@ -76,7 +83,10 @@ export const updateUser = createAsyncThunk<TUser, Partial<TRegisterData>>(
   }
 );
 
-export const logoutUser = createAsyncThunk('user/logout', async () => logoutApi());
+export const logoutUser = createAsyncThunk('user/logout', async () => {
+  await logoutApi();
+  clearTokens();
+});
 
 export const forgotPassword = createAsyncThunk(
   'user/forgotPassword',
@@ -125,10 +135,7 @@ export const userSlice = createSlice({
         state.user = action.payload;
         state.isAuthChecked = true;
       })
-      .addCase(getUser.rejected, (state, action) => {
-        if (action.error.message !== 'Failed to fetch') {
-          clearTokens();
-        }
+      .addCase(getUser.rejected, (state) => {
         state.user = null;
         state.isAuthChecked = true;
       })
@@ -152,11 +159,9 @@ export const userSlice = createSlice({
         state.error = action.error.message ?? 'Не удалось восстановить пароль';
       })
       .addCase(logoutUser.fulfilled, (state) => {
-        clearTokens();
         state.user = null;
       })
       .addCase(logoutUser.rejected, (state) => {
-        clearTokens();
         state.user = null;
       });
   },
