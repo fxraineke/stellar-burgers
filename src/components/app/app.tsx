@@ -96,16 +96,41 @@ const App = (): React.JSX.Element => {
             </ProtectedRoute>
           }
         />
-        <Route path="/feed/:number" element={<OrderInfo />} />
+        <Route
+          path="/feed/:number"
+          element={
+            <div className={styles.detailPageWrap}>
+              <h2
+                className={`text text_type_main-large ${styles.detailHeader}`}
+              >{`#${String(orderNumber).padStart(6, '0')}`}</h2>
+              <OrderInfo />
+            </div>
+          }
+        />
         <Route
           path="/profile/orders/:number"
           element={
             <ProtectedRoute>
-              <OrderInfo />
+              <div className={styles.detailPageWrap}>
+                <h2
+                  className={`text text_type_main-large ${styles.detailHeader}`}
+                >{`#${String(orderNumber).padStart(6, '0')}`}</h2>
+                <OrderInfo />
+              </div>
             </ProtectedRoute>
           }
         />
-        <Route path="/ingredients/:id" element={<IngredientDetails />} />
+        <Route
+          path="/ingredients/:id"
+          element={
+            <div className={styles.detailPageWrap}>
+              <h2 className={`text text_type_main-large ${styles.detailHeader}`}>
+                Детали ингредиента
+              </h2>
+              <IngredientDetails />
+            </div>
+          }
+        />
         <Route path="*" element={<NotFound404 />} />
       </Routes>
 
