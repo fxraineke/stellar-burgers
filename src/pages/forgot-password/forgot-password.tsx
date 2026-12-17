@@ -1,29 +1,36 @@
-import { forgotPasswordApi } from '@api';
+import { selectUserError } from '@selectors';
+import { clearError, forgotPassword } from '@slices/user/user-slice';
 import { ForgotPasswordUI } from '@ui-pages';
-import { useState, type SyntheticEvent } from 'react';
+import { useEffect, useState, type SyntheticEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-export const ForgotPassword = (): React.JSX.Element => {
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState<Error | null>(null);
+import { useDispatch, useSelector } from '@services/store';
 
+export const ForgotPassword = (): React.JSX.Element => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const error = useSelector(selectUserError);
+
+  const [email, setEmail] = useState('');
+
+  useEffect(() => {
+    dispatch(clearError());
+  }, [dispatch]);
 
   const handleSubmit = (e: SyntheticEvent): void => {
     e.preventDefault();
+    if (!email) return;
 
-    setError(null);
-    void forgotPasswordApi({ email })
-      .then(() => {
-        localStorage.setItem('resetPassword', 'true');
+    void dispatch(forgotPassword(email)).then((action) => {
+      if (forgotPassword.fulfilled.match(action)) {
         void navigate('/reset-password', { replace: true });
-      })
-      .catch((err: Error) => setError(err));
+      }
+    });
   };
 
   return (
     <ForgotPasswordUI
-      errorText={error?.message}
+      errorText={error ?? undefined}
       email={email}
       setEmail={setEmail}
       handleSubmit={handleSubmit}
