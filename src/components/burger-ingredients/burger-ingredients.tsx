@@ -1,6 +1,10 @@
+import { selectIngredients } from '@selectors';
+import { fetchIngredients } from '@slices/ingredients/ingredients-slice';
 import { BurgerIngredientsUI } from '@ui';
 import { useMemo, useState, useRef, useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
+
+import { useDispatch, useSelector } from '@services/store';
 
 import type { TIngredient, TTabMode } from '@utils-types';
 
@@ -9,8 +13,13 @@ export const BurgerIngredients = (): React.JSX.Element => {
   const titleBunRef = useRef<HTMLHeadingElement>(null);
   const titleMainRef = useRef<HTMLHeadingElement>(null);
   const titleSaucesRef = useRef<HTMLHeadingElement>(null);
-  // TODO: Взять ингредиенты из стора
-  const ingredients: TIngredient[] = [];
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    void dispatch(fetchIngredients());
+  }, [dispatch]);
+
+  const ingredients = useSelector(selectIngredients);
 
   const [bunsRef, inViewBuns] = useInView({
     threshold: 0,

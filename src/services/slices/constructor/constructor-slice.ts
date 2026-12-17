@@ -49,3 +49,6 @@ export const constructorSlice = createSlice({
     clearConstructor: () => initialState,
   },
 });
+
+export const { addIngredient, removeIngredient, moveIngredient, clearConstructor } =
+  constructorSlice.actions;

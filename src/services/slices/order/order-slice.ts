@@ -48,3 +48,5 @@ export const orderSlice = createSlice({
       });
   },
 });
+
+export const { clearOrderModal } = orderSlice.actions;
