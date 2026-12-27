@@ -48,7 +48,7 @@ describe('ingredientsSlice.reducer', () => {
       fetchIngredients.fulfilled([ingredient], '1', undefined)
     );
 
-    expect(newState).toEqual({ ...initialState, ingredients: [ingredient] });
+    expect(newState).toEqual({ ...state, ingredients: [ingredient], isLoading: false });
   });
 
   test('сохраняет ошибку и останавливает загрузку', () => {
@@ -58,6 +58,6 @@ describe('ingredientsSlice.reducer', () => {
       fetchIngredients.rejected(new Error('Ошибка загрузки'), '1', undefined)
     );
 
-    expect(newState).toEqual({ ...initialState, error: 'Ошибка загрузки' });
+    expect(newState).toEqual({ ...state, isLoading: false, error: 'Ошибка загрузки' });
   });
 });
