@@ -32,11 +32,13 @@ test.describe('Конструктор бургера', () => {
     await page.goto('/');
 
     await page.getByRole('link', { name: filling }).click();
-    await expect(page.getByRole('heading', { name: 'Детали ингредиента' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: filling })).toBeVisible();
+    const modal = page.getByTestId('modal');
+    await expect(modal).toBeVisible();
+    await expect(modal.getByRole('heading', { name: 'Детали ингредиента' })).toBeVisible();
+    await expect(modal.getByRole('heading', { name: filling })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Закрыть' }).click();
-    await expect(page.getByRole('heading', { name: 'Детали ингредиента' })).toBeHidden();
+    await modal.getByRole('button', { name: 'Закрыть' }).click();
+    await expect(modal).toBeHidden();
   });
 
   test('открывает детали ингредиента и закрывает окно по клику на оверлей', async ({ page }) => {
@@ -44,10 +46,11 @@ test.describe('Конструктор бургера', () => {
     await page.goto('/');
 
     await page.getByRole('link', { name: filling }).click();
-    await expect(page.getByRole('heading', { name: 'Детали ингредиента' })).toBeVisible();
+    const modal = page.getByTestId('modal');
+    await expect(modal.getByRole('heading', { name: 'Детали ингредиента' })).toBeVisible();
 
-    await page.locator('[class*="modal-overlay__overlay_"]').click({ position: { x: 10, y: 10 } });
-    await expect(page.getByRole('heading', { name: 'Детали ингредиента' })).toBeHidden();
+    await page.getByTestId('modal-overlay').click({ position: { x: 10, y: 10 } });
+    await expect(modal).toBeHidden();
   });
 
   test('оформляет заказ и очищает конструктор', async ({ page, context }) => {
@@ -63,7 +66,8 @@ test.describe('Конструктор бургера', () => {
     }
 
     await page.getByRole('button', { name: 'Оформить заказ' }).click();
-    await expect(page.getByRole('heading', { name: '106028' })).toBeVisible();
+    const modal = page.getByTestId('modal');
+    await expect(modal.getByRole('heading', { name: '106028' })).toBeVisible();
 
     const constructor = page.locator('section').filter({
       has: page.getByRole('button', { name: 'Оформить заказ' }),
@@ -71,7 +75,7 @@ test.describe('Конструктор бургера', () => {
     await expect(constructor.getByText('Выберите булки').first()).toBeVisible();
     await expect(constructor.getByText('Выберите начинку')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Закрыть' }).click();
-    await expect(page.getByRole('heading', { name: '106028' })).toBeHidden();
+    await modal.getByRole('button', { name: 'Закрыть' }).click();
+    await expect(modal).toBeHidden();
   });
 });
