@@ -9,7 +9,7 @@ export const mockApi = async (page: Page): Promise<void> => {
 
 export const mockAuth = async (page: Page, context: BrowserContext): Promise<void> => {
   await context.addCookies([
-    { name: 'accessToken', value: 'test-access-token', url: 'http://localhost:4000' },
+    { name: 'accessToken', value: 'test-access-token', domain: 'localhost', path: '/' },
   ]);
   await page.addInitScript(() => {
     localStorage.setItem('refreshToken', 'test-refresh-token');
